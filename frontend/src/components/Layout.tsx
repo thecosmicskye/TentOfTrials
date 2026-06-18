@@ -1,4 +1,5 @@
 import React from 'react';
+import ErrorBoundary from './ErrorBoundary';
 import Header from './Header';
 import Sidebar from './Sidebar';
 
@@ -11,13 +12,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div className="app-layout">
-      <Header
-        onMenuToggle={() => setSidebarOpen((prev) => !prev)}
-      />
+      <ErrorBoundary
+        title="Header unavailable"
+        message="The header could not be rendered. Navigation remains available below."
+      >
+        <Header
+          onMenuToggle={() => setSidebarOpen((prev) => !prev)}
+        />
+      </ErrorBoundary>
       <div className="app-body">
-        <Sidebar isOpen={sidebarOpen} />
+        <ErrorBoundary
+          title="Sidebar unavailable"
+          message="The sidebar failed to load. Main content is still available."
+        >
+          <Sidebar isOpen={sidebarOpen} />
+        </ErrorBoundary>
         <main className="app-content">
-          {children}
+          <ErrorBoundary
+            title="Content unavailable"
+            message="This page failed to render, but the application shell is still running."
+          >
+            {children}
+          </ErrorBoundary>
         </main>
       </div>
     </div>
